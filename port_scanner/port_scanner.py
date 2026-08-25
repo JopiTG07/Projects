@@ -13,8 +13,11 @@ def scan_ports(host, start_port, end_port):
     return open_ports
 
 if __name__ == "__main__":
-    target = "127.0.0.1"
-    print(f"Scanne {target}...")
-    offene = scan_ports(target, 1, 9000)
-    print(f"\nFertig! Offene Ports: {offene}")
+    host = input("Target IP or hostname: ")
+    start = int(input("Start port: "))
+    end = int(input("End port: "))
+    
+    print(f"Scanning ports {start} to {end} on {host}...")
+    open_ports = scan_ports(host, start, end)
+    print(f"Open ports: {open_ports}")
     
