@@ -1,6 +1,7 @@
 import socket
 from concurrent.futures import ThreadPoolExecutor
 import threading
+from tqdm import tqdm
 
 open_ports = []
 lock = threading.Lock()
@@ -10,8 +11,12 @@ def scan_ports(host, port):
     sock.settimeout(0.5)
     result = sock.connect_ex((host, port))
     if result == 0:
-        open_ports.append(port)
-        print(f"Port {port} is open")
+        try:
+            service = socket.getservbyport(port)
+        except OSError:
+            service = "unknown"
+        with lock:
+            open_ports.append((port, service))
     sock.close()
     
 def threaded_scan(host, start_port, end_port, max_threads=100):
@@ -26,5 +31,6 @@ if __name__ == "__main__":
     
     print(f"Scanning ports {start} to {end} on {host}...")
     threaded_scan(host, start, end)
-    print(f"Open ports: {open_ports}")
-    
+    print("\nOpen ports:")
+    for port, service in sorted(open_ports):
+        print(f"  Port {port}: {service}")
